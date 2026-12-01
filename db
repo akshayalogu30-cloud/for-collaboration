@@ -123,7 +123,3 @@ def get_forecast():
         return jsonify({
             "error": "Unable to fetch forecast"
         }), 502
-
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
