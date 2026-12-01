@@ -1,0 +1,111 @@
+
+const API_URL = "http://127.0.0.1:5000/api";
+
+async function getWeather() {
+    const city =
+        document.getElementById("cityInput").value.trim()
+        || "Chennai";
+
+    try {
+        const response = await fetch(
+            `${API_URL}/weather?city=${encodeURIComponent(city)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Weather unavailable");
+        }
+
+        document.getElementById("city").innerText =
+            `${data.city}, ${data.country}`;
+
+        document.getElementById("temperature").innerText =
+            Math.round(data.temperature) + "°C";
+
+        document.getElementById("condition").innerText =
+            data.condition;
+
+        document.getElementById("humidity").innerText =
+            data.humidity + "%";
+
+        document.getElementById("wind").innerText =
+            data.wind_speed.toFixed(1) + " km/h";
+
+        document.getElementById("pressure").innerText =
+            data.pressure + " hPa";
+
+        document.getElementById("clouds").innerText =
+            data.clouds + "%";
+
+        document.getElementById("weatherIcon").innerText =
+            getWeatherIcon(data.weather_main);
+
+        document.getElementById("date").innerText =
+            new Date().toLocaleString();
+
+        getForecast(data.latitude, data.longitude);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function getWeatherIcon(condition) {
+    const icons = {
+        Clear: "☀️",
+        Clouds: "☁️",
+        Rain: "🌧️",
+        Drizzle: "🌦️",
+        Thunderstorm: "⛈️",
+        Snow: "❄️",
+        Mist: "🌫️",
+        Haze: "🌫️"
+    };
+
+    return icons[condition] || "🌤️";
+}
+
+async function getForecast(lat, lon) {
+    try {
+        const response = await fetch(
+            `${API_URL}/forecast?lat=${lat}&lon=${lon}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Forecast unavailable");
+        }
+
+        const daily = {};
+
+        data.forecast.forEach(item => {
+            const day = item.date.split(" ")[0];
+
+            if (!daily[day]) {
+                daily[day] = item;
+            }
+        });
+
+        const forecast = Object.values(daily).slice(0, 5);
+
+        document.getElementById("forecast").innerHTML =
+            forecast.map(item => `
+                <div class="forecast-card">
+                    <p>${new Date(item.date).toLocaleDateString(
+                        "en-US", { weekday: "short" }
+                    )}</p>
+                    <span>${getWeatherIcon(item.condition)}</span>
+                    <h3>${Math.round(item.temperature)}°C</h3>
+                    <p>${item.condition}</p>
+                </div>
+            `).join("");
+
+    } catch (error) {
+        document.getElementById("forecast").innerText =
+            error.message;
+    }
+}
+
+getWeather();
